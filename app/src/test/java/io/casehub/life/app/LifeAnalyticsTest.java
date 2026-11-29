@@ -301,7 +301,7 @@ class LifeAnalyticsTest {
         s.actorId = actorId;
         s.scoreType = ScoreType.GLOBAL;
         s.trustScore = score;
-        s.globalTrustScore = score;
+
         s.decisionCount = 5;
         s.lastComputedAt = Instant.now();
         qhorusEm.persist(s);
@@ -315,7 +315,7 @@ class LifeAnalyticsTest {
         s.scoreType = ScoreType.GLOBAL;
         s.dimensionKey = dimension;
         s.trustScore = score;
-        s.globalTrustScore = score;
+
         s.decisionCount = 3;
         s.lastComputedAt = Instant.now();
         qhorusEm.persist(s);

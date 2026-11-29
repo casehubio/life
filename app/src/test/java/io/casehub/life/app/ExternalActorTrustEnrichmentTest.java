@@ -56,7 +56,8 @@ class ExternalActorTrustEnrichmentTest {
         String lifeActorId = LifeActorIds.of(id);
         trustScoreRepo.upsert(lifeActorId, ScoreType.GLOBAL,
             null, null, ActorType.HUMAN, 0.8,
-            10, 1, 8.0, 2.0, 8, 2, Instant.now());
+            10, 1, 8.0, 2.0, 8, 2, Instant.now(),
+            null, null, null);
         return id;
     }
 
