@@ -5,6 +5,7 @@ import io.casehub.api.engine.CaseHubRuntime;
 import io.casehub.api.model.CaseStatus;
 import io.casehub.api.model.event.CaseHubEventType;
 import io.casehub.engine.common.spi.cache.CaseInstanceCache;
+import io.casehub.engine.runtime.engine.QuiescenceTracker;
 import io.casehub.work.runtime.model.WorkItemEntity;
 import io.casehub.work.api.WorkItemStatus;
 import io.casehub.work.runtime.service.WorkItemService;
@@ -14,6 +15,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -74,6 +77,23 @@ final class CaseIntegrationTestSupport {
     }
 
     static void awaitCaseCompleted(CaseInstanceCache cache, UUID caseId) {
+        awaitCaseCompleted(cache, caseId, null);
+    }
+
+    static void awaitCaseCompleted(CaseInstanceCache cache, UUID caseId,
+                                   QuiescenceTracker quiescenceTracker) {
+        if (quiescenceTracker != null) {
+            CompletableFuture<Void> future = quiescenceTracker.register(caseId);
+            try {
+                future.get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                throw new AssertionError("Case " + caseId + " did not reach quiescence within " + TIMEOUT, e);
+            }
+            var ci = cache.get(caseId);
+            if (ci != null && ci.getState() == CaseStatus.COMPLETED) {
+                return;
+            }
+        }
         await().atMost(TIMEOUT).pollInterval(POLL_INTERVAL).until(() -> {
             var ci = cache.get(caseId);
             return ci != null && ci.getState() == CaseStatus.COMPLETED;

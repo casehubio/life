@@ -2,6 +2,7 @@ package io.casehub.life.app.engine;
 
 import io.casehub.api.engine.CaseHubRuntime;
 import io.casehub.engine.common.spi.cache.CaseInstanceCache;
+import io.casehub.engine.runtime.engine.QuiescenceTracker;
 import io.casehub.life.app.LifeTestFixtures;
 import io.casehub.work.runtime.service.WorkItemService;
 import io.quarkus.test.junit.QuarkusTest;
@@ -19,6 +20,7 @@ class CareEpisodeIntegrationTest {
     @Inject CaseHubRuntime runtime;
     @Inject CaseInstanceCache cache;
     @Inject WorkItemService workItemService;
+    @Inject QuiescenceTracker quiescenceTracker;
 
     @BeforeEach
     @Transactional
@@ -38,6 +40,6 @@ class CareEpisodeIntegrationTest {
         CaseIntegrationTestSupport.completeHumanTask(workItemService, caseId,
                 "{\"notes\": \"Patient stable, medication administered\"}");
 
-        CaseIntegrationTestSupport.awaitCaseCompleted(cache, caseId);
+        CaseIntegrationTestSupport.awaitCaseCompleted(cache, caseId, quiescenceTracker);
     }
 }
