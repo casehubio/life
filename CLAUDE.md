@@ -9,7 +9,7 @@
 
 ## CaseHub Platform Context
 
-**This repo:** Home/life management, IoT integration, risk classification
+**This repo:** Home and life management — household IoT coordination, health protocols, personal finance, risk classification with oversight gates
 
 **CaseHub** is a 31-repo Quarkus/Java platform for accountable multi-agent AI systems.
 Four tiers:
@@ -95,6 +95,10 @@ check for an active issue. If none, run issue-workflow Phase 1 first.
 | Domain model & capability tags | `docs/guides/consumer-guide.md` | §What It Owns |
 | CasePlanModels | `docs/guides/consumer-guide.md` | §CasePlanModels |
 | REST APIs | `docs/guides/consumer-guide.md` | §REST APIs |
+| Household permission topology | `docs/guides/consumer-guide.md` | §Household Permission Topology |
+| Visibility policy SPIs | `docs/guides/consumer-guide.md` | §Visibility Policy SPIs |
+| Frontend — life-ui | `docs/guides/consumer-guide.md` | §Frontend -- life-ui |
+| Event infrastructure | `docs/guides/contributor-guide.md` | §Event Infrastructure |
 | Life deep-dive | `../parent/docs/repos/casehub-life.md` | — |
 
 ---
@@ -108,15 +112,11 @@ mvn test -pl app -Dtest=ClassName        # single test class
 npm run dev --prefix life-ui             # frontend dev (proxies to 127.0.0.1:8080)
 ```
 
-**Versions:** Quarkus `3.39.3`, casehub `0.4-SNAPSHOT`. Bump together across all repos.
-
 **GitHub Packages:** `server-id: github` at `https://maven.pkg.github.com/casehubio/*`
 
 **Use `mvn` not `./mvnw`** — wrapper not configured.
 
 **Multi-module scoping:** `-pl <module> -am`. With `-Dtest=ClassName`, add `-Dsurefire.failIfNoSpecifiedTests=false`.
-
-**Demo profile:** `quarkus.profile=demo` activates standalone mode. Run Quarkus + Vite in separate terminals. See contributor-guide for details.
 
 **Versions:** Quarkus `3.39.3`, casehub `0.4-SNAPSHOT`. Bump together across all repos.
 
@@ -129,7 +129,6 @@ household domains, health protocols, personal finance rules, or family obligatio
 tracking, it belongs here. If it is purely about cases, commitments, trust, or
 audit records, it belongs in the foundation.
 
----
 
 ---
 
