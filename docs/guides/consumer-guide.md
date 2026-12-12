@@ -365,7 +365,7 @@ casehub-life
   -> casehub-openclaw-casehub      (CaseHub-OpenClaw integration -- heartbeat beans CDI-excluded)
   -> casehub-engine                (Layer 5: CasePlanModel orchestration)
   -> casehub-engine-scheduler-quartz (Quartz worker execution)
-  -> casehub-work-engine-adapter   (HumanTaskScheduleHandler + WorkItemLifecycleAdapter)
+  -> casehub-engine-work-adapter   (HumanTaskScheduleHandler + WorkItemLifecycleAdapter)
   -> casehub-engine-planning       (Planning capabilities -- was casehub-engine-blackboard before life#80)
   -> casehub-engine-persistence-memory (In-memory case instance storage)
   -> casehub-engine-ledger         (Engine-ledger integration)
