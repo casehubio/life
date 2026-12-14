@@ -13,6 +13,7 @@ public final class AvatarEventMapper {
             case AgentEvent.TextDelta td -> new AvatarEvent.TextDelta(td.text());
             case AgentEvent.ThinkingDelta td -> new AvatarEvent.ThinkingDelta(td.text());
             case AgentEvent.ToolCallDelta ignored -> null;
+            case AgentEvent.ReflexResolved ignored -> null;
             case AgentEvent.ToolCallComplete tcc -> new AvatarEvent.ToolCallCompleted(tcc.name(), tcc.arguments());
             case AgentEvent.ToolResult tr -> new AvatarEvent.ToolResult(tr.toolCallId(), tr.content(), tr.isError());
             case AgentEvent.InvocationComplete ic -> new AvatarEvent.SessionComplete(ic.inputTokens(), ic.outputTokens());
