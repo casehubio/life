@@ -4,13 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.internal.JsonSchemaElementUtils;
 import io.casehub.api.model.ai.WorkerAgentInvoker;
-import io.casehub.platform.agent.AgentEvent;
-import io.casehub.platform.agent.AgentProvider;
-import io.casehub.platform.agent.AgentSession;
-import io.casehub.platform.agent.AgentSessionConfig;
-import io.casehub.platform.agent.AgentSessionInit;
 import io.casehub.life.app.engine.LifeAgent;
-import io.smallrye.mutiny.Multi;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.time.Duration;
@@ -24,18 +18,10 @@ public class LifeAgentProviderFactory {
     protected LifeAgentProviderFactory() {
     }
 
-    public AgentProvider forAgent(LifeAgent agent) {
-        return new AgentProvider() {
-            @Override
-            public Multi<AgentEvent> invoke(AgentSessionConfig request) {
-                return Multi.createFrom().item(new AgentEvent.TextDelta("{\"ok\":true}"));
-            }
-
-            @Override
-            public AgentSession openSession(AgentSessionInit init) {
-                throw new UnsupportedOperationException("No agent backend configured — wire platform RoutingChatModel");
-            }
-        };
+    public dev.langchain4j.model.chat.ChatModel forAgent(LifeAgent agent) {
+        return request -> dev.langchain4j.model.chat.response.ChatResponse.builder()
+                                                                          .aiMessage(dev.langchain4j.data.message.AiMessage.from("{\"ok\":true}"))
+                                                                          .build();
     }
 
     public WorkerAgentInvoker invokerFor(LifeAgent agent, String systemPrompt,
@@ -44,9 +30,9 @@ public class LifeAgentProviderFactory {
         var schema = JsonSchemaElementUtils.toMap(
                 JsonSchemaElementUtils.jsonSchemaElementFrom(responseSchema));
         String prompt = systemPrompt + "\n\nRespond with JSON matching this schema:\n"
-                + new ObjectMapper().valueToTree(schema);
+                        + new ObjectMapper().valueToTree(schema);
         return new WorkerAgentInvoker(forAgent(agent), prompt, userMessage,
-                inputTransformer, UnaryOperator.identity(), null, null,
-                Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS));
+                                      inputTransformer, UnaryOperator.identity(), null, null,
+                                      Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS));
     }
 }

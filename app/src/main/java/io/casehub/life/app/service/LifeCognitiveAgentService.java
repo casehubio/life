@@ -2,9 +2,6 @@ package io.casehub.life.app.service;
 
 import io.casehub.life.api.avatar.AvatarEvent;
 import io.casehub.life.app.engine.agent.LifeAvatarDescriptorProvider;
-import io.casehub.platform.agent.AgentProvider;
-import io.casehub.platform.agent.AgentSession;
-import io.casehub.platform.agent.AgentSessionInit;
 import io.casehub.platform.api.nlp.IntentResolution;
 import io.casehub.qhorus.api.spi.DispatchAdvisory;
 import io.smallrye.mutiny.Multi;
@@ -20,22 +17,22 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class LifeCognitiveAgentService {
 
-    private final AgentProvider agentProvider;
-    private final LifeAvatarDescriptorProvider descriptorProvider;
-    private final LifeDomainContextProvider contextProvider;
-    private final ReflexDispatcher reflexDispatcher;
-    private final ConcurrentHashMap<String, AgentSession> sessions = new ConcurrentHashMap<>();
+    private final dev.langchain4j.model.chat.ChatModel                              chatModel;
+    private final LifeAvatarDescriptorProvider                                      descriptorProvider;
+    private final LifeDomainContextProvider                                         contextProvider;
+    private final ReflexDispatcher                                                  reflexDispatcher;
+    private final ConcurrentHashMap<String, io.casehub.platform.agent.AgentSession> sessions = new ConcurrentHashMap<>();
 
     @Inject
     public LifeCognitiveAgentService(
-            AgentProvider agentProvider,
+            dev.langchain4j.model.chat.ChatModel chatModel,
             LifeAvatarDescriptorProvider descriptorProvider,
             LifeDomainContextProvider contextProvider,
             ReflexDispatcher reflexDispatcher) {
-        this.agentProvider = agentProvider;
+        this.chatModel          = chatModel;
         this.descriptorProvider = descriptorProvider;
-        this.contextProvider = contextProvider;
-        this.reflexDispatcher = reflexDispatcher;
+        this.contextProvider    = contextProvider;
+        this.reflexDispatcher   = reflexDispatcher;
     }
 
     public Multi<AvatarEvent> sendMessage(String principalId, String userMessage) {
@@ -49,8 +46,8 @@ public class LifeCognitiveAgentService {
             case ReflexResult.Fallthrough f -> {
                 var session = sessions.computeIfAbsent(principalId, this::createSession);
                 yield session.query(userMessage)
-                        .map(AvatarEventMapper::map)
-                        .filter(Objects::nonNull);
+                             .map(AvatarEventMapper::map)
+                             .filter(Objects::nonNull);
             }
         };
     }
@@ -65,19 +62,19 @@ public class LifeCognitiveAgentService {
 
     private Multi<AvatarEvent> presentAmbiguity(List<IntentResolution.Resolved> candidates) {
         var description = candidates.stream()
-                .map(c -> c.intent().name())
-                .collect(Collectors.joining(", "));
+                                    .map(c -> c.intent().name())
+                                    .collect(Collectors.joining(", "));
         var event = new AvatarEvent.TextDelta(
                 "I found multiple matches: " + description + ". Which did you mean?");
         return Multi.createFrom().item(event);
     }
 
     private Multi<AvatarEvent> handleGovernance(List<DispatchAdvisory> advisories,
-            String principalId, String userMessage) {
+                                                String principalId, String userMessage) {
         var session = sessions.computeIfAbsent(principalId, this::createSession);
         return session.query(userMessage)
-                .map(AvatarEventMapper::map)
-                .filter(Objects::nonNull);
+                      .map(AvatarEventMapper::map)
+                      .filter(Objects::nonNull);
     }
 
     public void closeSession(String principalId) {
@@ -87,11 +84,10 @@ public class LifeCognitiveAgentService {
         }
     }
 
-    private AgentSession createSession(String principalId) {
-        var descriptor = descriptorProvider.getDescriptor();
-        var context = contextProvider.buildContextSummary();
+    private io.casehub.platform.agent.AgentSession createSession(String principalId) {
+        var descriptor   = descriptorProvider.getDescriptor();
+        var context      = contextProvider.buildContextSummary();
         var systemPrompt = descriptor.briefing() + "\n\n" + context;
-        var init = AgentSessionInit.of(systemPrompt);
-        return agentProvider.openSession(init);
+        return new io.casehub.platform.agent.session.ChatMemorySession(chatModel, systemPrompt);
     }
 }
