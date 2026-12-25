@@ -1,34 +1,37 @@
 package io.casehub.life.app.demo;
 
-import io.casehub.platform.agent.AgentEvent;
-import io.casehub.platform.agent.AgentProvider;
-import io.casehub.platform.agent.AgentSession;
-import io.casehub.platform.agent.AgentSessionConfig;
-import io.casehub.platform.agent.AgentSessionInit;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.ChatMessage;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import io.quarkus.arc.profile.IfBuildProfile;
-import io.smallrye.mutiny.Multi;
-import io.smallrye.mutiny.Uni;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Alternative;
-
-import java.time.Duration;
 
 @ApplicationScoped
 @Alternative
 @Priority(300)
 @IfBuildProfile("demo")
-public class DemoAvatarAgentProvider implements AgentProvider {
+public class DemoAvatarChatModel implements ChatModel {
 
     @Override
-    public Multi<AgentEvent> invoke(AgentSessionConfig config) {
-        return Multi.createFrom().items(
-                new AgentEvent.TextDelta(generateResponse(config.userPrompt())));
+    public ChatResponse chat(ChatRequest request) {
+        String userMessage = extractUserMessage(request);
+        String response = generateResponse(userMessage);
+        return ChatResponse.builder()
+                .aiMessage(AiMessage.from(response))
+                .build();
     }
 
-    @Override
-    public AgentSession openSession(AgentSessionInit init) {
-        return new DemoAvatarSession();
+    private static String extractUserMessage(ChatRequest request) {
+        for (int i = request.messages().size() - 1; i >= 0; i--) {
+            ChatMessage msg = request.messages().get(i);
+            if (msg instanceof UserMessage um) return um.singleText();
+        }
+        return null;
     }
 
     private static String generateResponse(String userMessage) {
@@ -51,21 +54,5 @@ public class DemoAvatarAgentProvider implements AgentProvider {
 
     private static String truncate(String text, int maxLen) {
         return text.length() <= maxLen ? text : text.substring(0, maxLen) + "...";
-    }
-
-    private static class DemoAvatarSession implements AgentSession {
-        @Override
-        public Multi<AgentEvent> query(String prompt) {
-            String response = generateResponse(prompt);
-            return Multi.createFrom().items(new AgentEvent.TextDelta(response));
-        }
-
-        @Override
-        public void close(Duration drain) {}
-
-        @Override
-        public Uni<Void> interrupt() {
-            return Uni.createFrom().voidItem();
-        }
     }
 }
