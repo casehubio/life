@@ -1,11 +1,11 @@
 package io.casehub.life.app.notification;
 
 import io.casehub.life.api.LifeDomain;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;

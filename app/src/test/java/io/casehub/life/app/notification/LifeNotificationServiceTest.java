@@ -2,7 +2,7 @@ package io.casehub.life.app.notification;
 
 import io.casehub.life.api.LifeDomain;
 import io.casehub.life.app.LifeTestFixtures;
-import io.casehub.platform.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
