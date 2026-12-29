@@ -19,9 +19,14 @@ public class LifeAgentProviderFactory {
     }
 
     public dev.langchain4j.model.chat.ChatModel forAgent(LifeAgent agent) {
-        return request -> dev.langchain4j.model.chat.response.ChatResponse.builder()
-                                                                          .aiMessage(dev.langchain4j.data.message.AiMessage.from("{\"ok\":true}"))
-                                                                          .build();
+        return new dev.langchain4j.model.chat.ChatModel() {
+            @Override
+            public dev.langchain4j.model.chat.response.ChatResponse chat(dev.langchain4j.model.chat.request.ChatRequest request) {
+                return dev.langchain4j.model.chat.response.ChatResponse.builder()
+                        .aiMessage(dev.langchain4j.data.message.AiMessage.from("{\"ok\":true}"))
+                        .build();
+            }
+        };
     }
 
     public WorkerAgentInvoker invokerFor(LifeAgent agent, String systemPrompt,
