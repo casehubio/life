@@ -15,7 +15,7 @@
  */
 package io.casehub.life.app;
 
-import io.casehub.api.spi.routing.ImplementationRoutingStrategy;
+import io.casehub.api.engine.routing.ImplementationRoutingStrategy;
 import io.casehub.ledger.routing.TrustWeightedImplementationRoutingStrategy;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
