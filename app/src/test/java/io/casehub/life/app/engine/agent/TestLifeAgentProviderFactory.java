@@ -1,11 +1,11 @@
 package io.casehub.life.app.engine.agent;
 
-import io.casehub.platform.agent.AgentEvent;
-import io.casehub.platform.agent.AgentProvider;
-import io.casehub.platform.agent.AgentSession;
-import io.casehub.platform.agent.AgentSessionConfig;
-import io.casehub.platform.agent.AgentSessionInit;
-import io.smallrye.mutiny.Multi;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.SystemMessage;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import io.casehub.life.app.engine.LifeAgent;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -216,38 +216,31 @@ public class TestLifeAgentProviderFactory extends LifeAgentProviderFactory {
     }
 
     @Override
-    public AgentProvider forAgent(LifeAgent agent) {
-        return new AgentProvider() {
-            @Override
-            public Multi<AgentEvent> invoke(AgentSessionConfig request) {
-                String sysPrompt = request.systemPrompt().toLowerCase();
-                boolean decline = request.userPrompt().toLowerCase().contains("unavailable");
-                if (decline && sysPrompt.contains("appointment booking")) {
-                    return respond("{\"appointmentId\":null,\"provider\":\"Dr Gone\","
-                            + "\"confirmed\":false,\"declined\":true,"
-                            + "\"reason\":\"Provider unavailable\","
-                            + "\"contactId\":null,"
-                            + "\"calendarEventId\":null,"
-                            + "\"toolsUsed\":[\"search_contacts\"]}");
+    public ChatModel forAgent(LifeAgent agent) {
+        return request -> {
+            String sysPrompt = request.messages().stream().filter(m -> m instanceof SystemMessage).map(m -> ((SystemMessage) m).text()).findFirst().orElse("").toLowerCase();
+            String userPrompt = request.messages().stream().filter(m -> m instanceof UserMessage).map(m -> ((UserMessage) m).singleText()).findFirst().orElse("").toLowerCase();
+            boolean decline = userPrompt.contains("unavailable");
+            if (decline && sysPrompt.contains("appointment booking")) {
+                return respond("{\"appointmentId\":null,\"provider\":\"Dr Gone\","
+                        + "\"confirmed\":false,\"declined\":true,"
+                        + "\"reason\":\"Provider unavailable\","
+                        + "\"contactId\":null,"
+                        + "\"calendarEventId\":null,"
+                        + "\"toolsUsed\":[\"search_contacts\"]}");
+            }
+
+            for (var entry : RESPONSES.entrySet()) {
+                if (sysPrompt.contains(entry.getKey())) {
+                    return respond(entry.getValue());
                 }
-
-                for (var entry : RESPONSES.entrySet()) {
-                    if (sysPrompt.contains(entry.getKey())) {
-                        return respond(entry.getValue());
-                    }
-                }
-
-                return respond("{\"ok\":true}");
             }
 
-            @Override
-            public AgentSession openSession(AgentSessionInit init) {
-                throw new UnsupportedOperationException();
-            }
-
-            private Multi<AgentEvent> respond(String json) {
-                return Multi.createFrom().item(new AgentEvent.TextDelta(json));
-            }
+            return respond("{\"ok\":true}");
         };
+    }
+
+    private static ChatResponse respond(String json) {
+        return ChatResponse.builder().aiMessage(AiMessage.from(json)).build();
     }
 }
