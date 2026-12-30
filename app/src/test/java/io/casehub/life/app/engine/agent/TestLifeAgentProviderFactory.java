@@ -217,26 +217,29 @@ public class TestLifeAgentProviderFactory extends LifeAgentProviderFactory {
 
     @Override
     public ChatModel forAgent(LifeAgent agent) {
-        return request -> {
-            String sysPrompt = request.messages().stream().filter(m -> m instanceof SystemMessage).map(m -> ((SystemMessage) m).text()).findFirst().orElse("").toLowerCase();
-            String userPrompt = request.messages().stream().filter(m -> m instanceof UserMessage).map(m -> ((UserMessage) m).singleText()).findFirst().orElse("").toLowerCase();
-            boolean decline = userPrompt.contains("unavailable");
-            if (decline && sysPrompt.contains("appointment booking")) {
-                return respond("{\"appointmentId\":null,\"provider\":\"Dr Gone\","
-                        + "\"confirmed\":false,\"declined\":true,"
-                        + "\"reason\":\"Provider unavailable\","
-                        + "\"contactId\":null,"
-                        + "\"calendarEventId\":null,"
-                        + "\"toolsUsed\":[\"search_contacts\"]}");
-            }
-
-            for (var entry : RESPONSES.entrySet()) {
-                if (sysPrompt.contains(entry.getKey())) {
-                    return respond(entry.getValue());
+        return new ChatModel() {
+            @Override
+            public dev.langchain4j.model.chat.response.ChatResponse chat(dev.langchain4j.model.chat.request.ChatRequest request) {
+                String sysPrompt = request.messages().stream().filter(m -> m instanceof SystemMessage).map(m -> ((SystemMessage) m).text()).findFirst().orElse("").toLowerCase();
+                String userPrompt = request.messages().stream().filter(m -> m instanceof UserMessage).map(m -> ((UserMessage) m).singleText()).findFirst().orElse("").toLowerCase();
+                boolean decline = userPrompt.contains("unavailable");
+                if (decline && sysPrompt.contains("appointment booking")) {
+                    return respond("{\"appointmentId\":null,\"provider\":\"Dr Gone\","
+                            + "\"confirmed\":false,\"declined\":true,"
+                            + "\"reason\":\"Provider unavailable\","
+                            + "\"contactId\":null,"
+                            + "\"calendarEventId\":null,"
+                            + "\"toolsUsed\":[\"search_contacts\"]}");
                 }
-            }
 
-            return respond("{\"ok\":true}");
+                for (var entry : RESPONSES.entrySet()) {
+                    if (sysPrompt.contains(entry.getKey())) {
+                        return respond(entry.getValue());
+                    }
+                }
+
+                return respond("{\"ok\":true}");
+            }
         };
     }
 

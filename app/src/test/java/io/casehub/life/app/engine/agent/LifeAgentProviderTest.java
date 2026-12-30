@@ -99,14 +99,14 @@ class LifeAgentProviderTest {
     }
     @Test
     void execute_providerFailure_isReported() {
-        when(stubModel.chat(any())).thenThrow(new IllegalStateException("gateway unavailable"));
+        when(stubModel.chat(any(ChatRequest.class))).thenThrow(new IllegalStateException("gateway unavailable"));
         assertThatThrownBy(() -> bookingAgent().execute(Map.of("appointmentType", "GP", "provider", "Dr Smith")))
                 .hasMessageContaining("gateway unavailable");
     }
 
     @Test
     void execute_invalidJson_isRejected() {
-        when(stubModel.chat(any())).thenReturn(stubResponse("not JSON"));
+        when(stubModel.chat(any(ChatRequest.class))).thenReturn(stubResponse("not JSON"));
         assertThatThrownBy(() -> bookingAgent().execute(Map.of("appointmentType", "GP", "provider", "Dr Smith")))
                 .hasMessageContaining("invalid JSON");
     }
