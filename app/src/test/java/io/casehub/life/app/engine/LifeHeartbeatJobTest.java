@@ -16,9 +16,10 @@
 package io.casehub.life.app.engine;
 
 import io.casehub.api.engine.CaseHubRuntime;
-import io.casehub.platform.agent.AgentProvider;
-import io.casehub.platform.agent.AgentEvent;
-import io.smallrye.mutiny.Multi;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import io.casehub.life.app.engine.agent.LifeAgentProviderFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,11 +51,12 @@ class LifeHeartbeatJobTest {
                 .useConstructor().defaultAnswer(org.mockito.Mockito.CALLS_REAL_METHODS));
         mockRuntime = mock(CaseHubRuntime.class);
 
-        AgentProvider provider = mock(AgentProvider.class);
-        when(provider.invoke(any())).thenReturn(Multi.createFrom().item(new AgentEvent.TextDelta(
-                "{\"progressPercent\":75,\"status\":\"on-track\","
-                + "\"concerns\":null,\"recommendedAction\":null,\"escalationRequired\":false}")));
-        org.mockito.Mockito.doReturn(provider).when(mockFactory).forAgent(any(LifeAgent.class));
+        ChatModel mockChatModel = mock(ChatModel.class);
+        when(mockChatModel.chat(any(ChatRequest.class))).thenReturn(
+                ChatResponse.builder().aiMessage(AiMessage.from(
+                        "{\"progressPercent\":75,\"status\":\"on-track\","
+                        + "\"concerns\":null,\"recommendedAction\":null,\"escalationRequired\":false}")).build());
+        org.mockito.Mockito.doReturn(mockChatModel).when(mockFactory).forAgent(any(LifeAgent.class));
 
         when(mockRuntime.query(any(UUID.class), eq(".")))
                 .thenReturn(Map.of("contractorRequest", Map.of("contractor", "AcmeBuild")));

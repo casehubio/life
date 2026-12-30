@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 
 import io.casehub.api.model.AgentWorkerFunction;
 import io.casehub.api.model.CaseDefinition;
-import io.casehub.platform.agent.AgentProvider;
+import dev.langchain4j.model.chat.ChatModel;
 import io.casehub.life.api.LifeCaseType;
 import io.casehub.life.app.engine.agent.LifeAgentDescriptorFactory;
 import io.casehub.life.app.engine.agent.LifeAgentProviderFactory;
@@ -42,8 +42,8 @@ class LifeTypedCaseHubTest {
     void setUp() {
         mockFactory = mock(LifeAgentProviderFactory.class, org.mockito.Mockito.withSettings()
                 .useConstructor().defaultAnswer(org.mockito.Mockito.CALLS_REAL_METHODS));
-        var mockProvider = mock(AgentProvider.class);
-        org.mockito.Mockito.doReturn(mockProvider).when(mockFactory).forAgent(any());
+        var mockChatModel = mock(ChatModel.class);
+        org.mockito.Mockito.doReturn(mockChatModel).when(mockFactory).forAgent(any());
         mockDescriptorFactory = mock(LifeAgentDescriptorFactory.class);
         when(mockDescriptorFactory.descriptorFor(any()))
                 .thenReturn(mock(io.casehub.eidos.api.AgentDescriptor.class));
